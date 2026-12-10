@@ -1,0 +1,12 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/sitemap-products.xml"
+  to = "/.netlify/functions/sitemap-products"
+  status = 200
+  force = true

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://maxiahbuy-zambia.netlify.app/sitemap.xml
