@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="google-site-verification" content="ZZ_FDUAUPIlMZtcGIiA-c3M4diGg_MEKJtzJmAY4dTE" />
 <meta name="google-site-verification" content="Cq2qYFpZK-xuKgbIa4a-8PWqYii_d0RdaK0iCmAjlEs" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -288,9 +287,9 @@ const grid=document.getElementById("productGrid");
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function emojiFor(category){return ({Fashion:"👗",Electronics:"🎧",Beauty:"🧴",Home:"🏠",Automotive:"🚗"})[category]||"🛍️";}
 function renderProducts(loadRatings=true){
- let list=products.filter(p=>p.is_active!==false && (selectedCategory==="All"||p.category===selectedCategory) && (`${p.name} ${p.category} ${p.business_name||""}`.toLowerCase().includes(searchTerm)));
+ let list=products.filter(p=>p.is_active!==false && (selectedCategory==="All"||p.category===selectedCategory) && (`${p.name} ${p.category} ${p.business_name||""} ${p.description||""} ${p.tag||""}`.toLowerCase().includes(searchTerm)));
  const sort=document.getElementById("sortSelect").value;if(sort==="low")list.sort((a,b)=>Number(a.price)-Number(b.price));if(sort==="high")list.sort((a,b)=>Number(b.price)-Number(a.price));if(sort==="best-rated")list.sort((a,b)=>{const ra=productRatingStats[String(a.id)]||{average:0,count:0},rb=productRatingStats[String(b.id)]||{average:0,count:0};return rb.average-ra.average||rb.count-ra.count||String(a.name).localeCompare(String(b.name));});
- grid.innerHTML=list.length?list.map(p=>{const soldOut=Number(p.stock_quantity||0)<=0;const visual=p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" style="width:100%;height:100%;object-fit:cover">`:emojiFor(p.category);return `<article class="product"><div class="product-visual"><small>${soldOut?"OUT OF STOCK":(p.tag||"AVAILABLE")}</small>${visual}</div><div class="product-body"><div class="vendor">SOLD BY: ${escapeHTML(p.business_name||"MaxiahBuy Zambia")}</div><h3>${escapeHTML(p.name)}</h3><div class="desc">${escapeHTML(p.description||"")}</div><div class="review-summary" data-rating-for="${escapeHTML(p.id)}"><span class="review-stars">☆☆☆☆☆</span><span>No reviews yet</span></div><div class="price-row"><span class="price">${money(p.price)}</span></div><div class="product-actions"><a class="details-btn" href="/?product=${encodeURIComponent(String(p.id))}" data-details="${escapeHTML(p.id)}">View Details</a><button class="add" data-add="${escapeHTML(p.id)}" ${soldOut?"disabled title=\"Currently unavailable\"":""}>＋ Add</button></div></div></article>`}).join(""):`<div class="empty">${SUPABASE_CONFIGURED?"No active products are available yet. Please check back soon.":"Demo products are shown until the shop is connected to Supabase."}</div>`;
+ grid.innerHTML=list.length?list.map(p=>{const soldOut=Number(p.stock_quantity||0)<=0;const visual=p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" style="width:100%;height:100%;object-fit:cover">`:emojiFor(p.category);return `<article class="product"><div class="product-visual"><small>${soldOut?"OUT OF STOCK":(p.tag||"AVAILABLE")}</small>${visual}</div><div class="product-body"><div class="vendor">SOLD BY: ${escapeHTML(p.business_name||"MaxiahBuy Zambia")}</div><h3>${escapeHTML(p.name)}</h3><div class="desc">${escapeHTML(p.description||"")}</div><div class="review-summary" data-rating-for="${escapeHTML(p.id)}"><span class="review-stars">☆☆☆☆☆</span><span>No reviews yet</span></div><div class="price-row"><span class="price">${money(p.price)}</span></div><div class="product-actions"><a class="details-btn" href="/?product=${encodeURIComponent(String(p.id))}" data-details="${escapeHTML(p.id)}">View Details</a><button class="add" data-add="${escapeHTML(p.id)}" ${soldOut?"disabled title=\"Currently unavailable\"":""}>＋ Add</button></div></div></article>`}).join(""):`<div class="empty">${searchTerm?`No products found for “${escapeHTML(searchTerm)}”. Try another search.`:(SUPABASE_CONFIGURED?"No active products are available yet. Please check back soon.":"Demo products are shown until the shop is connected to Supabase.")}</div>`;
  grid.querySelectorAll("[data-add]").forEach(btn=>btn.addEventListener("click",()=>addToCart(btn.dataset.add)));
  grid.querySelectorAll("[data-details]").forEach(link=>link.addEventListener("click",event=>{event.preventDefault();openProductDetails(link.dataset.details,true);}));
  if(loadRatings)loadProductRatings(list);
@@ -361,6 +360,21 @@ function changeQty(id,d){const p=products.find(x=>String(x.id)===String(id));car
 function openCart(){document.getElementById("cartPanel").classList.add("open");document.getElementById("cartPanel").setAttribute("aria-hidden","false")}
 function closeCart(){document.getElementById("cartPanel").classList.remove("open");document.getElementById("cartPanel").setAttribute("aria-hidden","true")}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
+// Product search: prevent the browser's default form navigation (which clears the
+// search field) and apply the query to the existing product renderer.
+const searchForm=document.getElementById("searchForm");
+const searchInput=document.getElementById("searchInput");
+function applyProductSearch(shouldScroll=false){
+ searchTerm=String(searchInput?.value||"").trim().toLocaleLowerCase();
+ if(searchTerm) selectedCategory="All";
+ document.querySelectorAll("#categoryButtons [data-category]").forEach(button=>button.classList.toggle("active",button.dataset.category===selectedCategory));
+ renderProducts(true);
+ if(shouldScroll) document.getElementById("products")?.scrollIntoView({behavior:"smooth",block:"start"});
+}
+if(searchForm&&searchInput){
+ searchForm.addEventListener("submit",event=>{event.preventDefault();applyProductSearch(true);});
+ searchInput.addEventListener("input",()=>applyProductSearch(false));
+}
 async function loadPublicProducts(){if(!supabaseClient){renderProducts();updateCart();openLinkedProductFromUrl();return;}const {data,error}=await supabaseClient.from("products").select("id,name,description,price,category,image_url,business_name,stock_quantity,is_active,created_at,updated_at").eq("is_active",true).order("created_at",{ascending:false});if(error){grid.innerHTML=`<div class="empty">We couldn't load products just now. Please refresh or contact MaxiahBuy on WhatsApp.</div>`;console.error(error);return;}products=(data||[]).map(p=>({...p,price:Number(p.price),stock_quantity:Number(p.stock_quantity||0)}));renderProducts();updateCart();openLinkedProductFromUrl();}
 document.getElementById("openCart").onclick=openCart;document.getElementById("closeCart").onclick=closeCart;document.getElementById("closeShade").onclick=closeCart;
 document.getElementById("checkoutPaymentMethod").addEventListener("change",updatePaymentInstructions);
