@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
+  <link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <head>
 <meta name="google-site-verification" content="Cq2qYFpZK-xuKgbIa4a-8PWqYii_d0RdaK0iCmAjlEs" />
 <meta charset="UTF-8">
@@ -527,6 +529,14 @@ async function toggleProduct(id){const p=adminProducts.find(x=>String(x.id)===St
 async function deleteProduct(id){const p=adminProducts.find(x=>String(x.id)===String(id));if(!p||!confirm(`Delete “${p.name}” permanently?`))return;const {error}=await supabaseClient.from("products").delete().eq("id",id);if(error){alert("Could not delete product: "+error.message);return;}await loadAdminProducts();await loadPublicProducts();toast("Product deleted");}
 document.getElementById("year").textContent=new Date().getFullYear();
 loadPublicProducts();
+</script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js")
+      .catch(error => console.error("Service Worker:", error));
+  });
+}
 </script>
 </body>
 </html>
