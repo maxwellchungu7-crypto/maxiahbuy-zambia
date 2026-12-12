@@ -136,6 +136,50 @@ footer{background:#0b203b;color:#d5e0ed;padding:38px 0 20px}.footer-grid{display
   opacity: 0;
   pointer-events: none;
 }
+/* MaxiahBuy mobile bottom navigation */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media(max-width:650px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 9990;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: #fff;
+    border-top: 1px solid #e8edf3;
+    box-shadow: 0 -5px 20px rgba(16,43,80,.10);
+    padding: 9px 4px calc(9px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-bottom-nav a,
+  .mobile-bottom-nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 0;
+    background: none;
+    color: #102b50;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .mobile-bottom-nav .nav-icon {
+    font-size: 19px;
+  }
+
+  body {
+    padding-bottom: 75px;
+  }
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -173,6 +217,28 @@ footer{background:#0b203b;color:#d5e0ed;padding:38px 0 20px}.footer-grid{display
 <section id="about"><div class="wrap about-grid"><div><div class="kicker">About our shop</div><h2 style="color:var(--navy);font-size:29px;letter-spacing:-1px">Shopping made more connected.</h2><p style="color:var(--muted);font-size:14px;line-height:1.8">MaxiahBuy Zambia is being built as a convenient online shopping destination where customers can discover products from our own store and participating local businesses. Our aim is to make browsing and ordering straightforward.</p><p style="color:var(--muted);font-size:13px;line-height:1.7">We are starting with WhatsApp order enquiries. Product availability, final totals, payment methods and delivery will be confirmed before an order is accepted.</p></div><div class="about-panel"><h3>Why shop with MaxiahBuy?</h3><p>One place to discover a growing range of products and local sellers.</p><div class="about-points"><div>🇿🇲 Zambia-focused</div><div>💬 Direct enquiries</div><div>🛍️ Multiple categories</div><div>🤝 Seller-friendly</div></div></div></div></section>
 <section id="contact" style="background:#f5f8fc"><div class="wrap"><div class="section-head"><div><div class="kicker">We're here to help</div><h2>Contact MaxiahBuy Zambia</h2><p>Questions about a product or interested in selling? Get in touch.</p></div></div><div class="seller-grid"><div class="seller-card"><div class="seller-icon">💬</div><div><h3>WhatsApp customer support</h3><p>Send us an enquiry or ask about product availability, orders and delivery.</p><a href="https://wa.me/260975652582?text=Hello%20MaxiahBuy%20Zambia%2C%20I%20have%20an%20enquiry." target="_blank" rel="noopener">Chat on WhatsApp: +260 975 652 582 →</a></div></div><div class="seller-card"><div class="seller-icon">✉️</div><div><h3>Email customer support</h3><p>Send us your questions and we'll get back to you.</p><a href="mailto:maxiahbuyzambia@gmail.com">maxiahbuyzambia@gmail.com →</a></div></div></div></div></section>
 </main>
+  <nav class="mobile-bottom-nav" aria-label="Quick navigation">
+  <a href="#home">
+    <span class="nav-icon">🏠</span>
+    <span>Home</span>
+  </a>
+  <a href="#categories">
+    <span class="nav-icon">🗂️</span>
+    <span>Categories</span>
+  </a>
+  <a href="#products">
+    <span class="nav-icon">🛍️</span>
+    <span>Products</span>
+  </a>
+  <button type="button" id="mobileCart" onclick="document.getElementById('openCart').click()">
+    <span class="nav-icon">🛒</span>
+    <span>Cart</span>
+  </button>
+  <a href="#sell">
+    <span class="nav-icon">🤝</span>
+    <span>Sell</span>
+  </a>
+</nav>
 <footer><div class="wrap"><div class="footer-grid"><div><div class="footer-brand">MAXIAH<span>BUY</span> ZAMBIA</div><p>Your trusted online shopping destination.<br>Discover products. Support local businesses.</p></div><div><h4>Explore</h4><p><a href="#products">Featured products</a><br><a href="#categories">Categories</a><br><a href="#sell">Sell with us</a><br><a href="#track-order">Track an order</a></p></div><div><h4>Contact</h4><p>WhatsApp: +260 975 652 582<br>Currency: ZMW (K)<br>Email: <a href="mailto:maxiahbuyzambia@gmail.com">maxiahbuyzambia@gmail.com</a></p></div></div><div class="copyright">© <span id="year"></span> MaxiahBuy Zambia. All rights reserved. Product listings on this starter site are demonstrations until verified.</div></div></footer>
 
 <div class="admin-overlay" id="adminOverlay" aria-hidden="true">
